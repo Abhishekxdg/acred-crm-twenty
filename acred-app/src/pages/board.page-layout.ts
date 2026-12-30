@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: 'c9ff44c9-1b00-4231-abf7-ce5b9c589efa', name: 'Pipeline', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: '390471ef-6f4d-4ae9-abd3-f30c504ea673', title: 'Pipeline', icon: 'IconArrowsJoin', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: '546d1b88-14aa-4c0c-a86d-d29e3dd9ae24', title: 'Pipeline', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: 'bf6b3ab9-5e09-4712-adbf-76d30c87a87f' } }] }] });

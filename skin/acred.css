@@ -1,0 +1,5 @@
+/* What is left of the skin. The design itself now lives in Twenty's source (labs/twenty-acred, built by ./front.sh):
+   tokens, type, sidebar, header, views row, board, cards, tables, tabs, tags, buttons, pop-up. The old full skin is in
+   skin/backup-2026-12-30. Rules stay here only while they are specific to this workspace or not yet moved. */
+::selection { background: #fdeee2; color: #0c0c0d; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

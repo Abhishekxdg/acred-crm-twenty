@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: '16b2c91c-6523-458b-a3e3-addea18c168b', name: 'Invoices', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: '641e32d6-0f92-44fb-a415-3e36ca7b61fb', title: 'Invoices', icon: 'IconFileInvoice', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: '68334b07-981a-481c-a5f5-4e8e0767bb95', title: 'Invoices', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: 'ba17df38-cf5a-47d8-acea-32668446c262' } }] }] });

@@ -1,0 +1,15 @@
+[Unit]
+Description=Forkbase (the CRM's database and agent runs)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=crm
+WorkingDirectory=__DIR__
+ExecStart=/usr/local/bin/forkbase start
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

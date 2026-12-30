@@ -1,0 +1,6 @@
+// Signs in to this local Twenty with the test login. gql(path, query, variables)
+import fs from 'node:fs';
+const env = Object.fromEntries(fs.readFileSync('test-login.txt', 'utf8').trim().split('\n').map((l) => l.split(/=(.*)/).slice(0, 2))); const url = 'http://localhost:3010'; let token;
+export const gql = async (path, query, variables = {}) => { const r = await fetch(url + path, { method: 'POST', headers: { 'content-type': 'application/json', origin: url, ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify({ query, variables }) }); const b = await r.json(); if (b.errors) throw new Error(b.errors.map((e) => `${e.message} ${JSON.stringify(e.extensions?.userFriendlyMessage ?? e.extensions?.errors ?? '')}`.slice(0, 500)).join('; ')); return b.data; };
+const a = await gql('/metadata', 'mutation($e:String!,$p:String!,$o:String!){getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){loginToken{token}}}', { e: env.email, p: env.password, o: url });
+token = (await gql('/metadata', 'mutation($t:String!,$o:String!){getAuthTokensFromLoginToken(loginToken:$t,origin:$o){tokens{accessOrWorkspaceAgnosticToken{token}}}}', { t: a.getLoginTokenFromCredentials.loginToken.token, o: url })).getAuthTokensFromLoginToken.tokens.accessOrWorkspaceAgnosticToken.token;

@@ -1,0 +1,20 @@
+# What the task team may do by itself. Anything past this waits for a person.
+# Names stay in double quotes: without them "amountAmountMicros" is read as "amountamountmicros" and protects nothing.
+tables = ['"workspace_5my6de1gswvco1zxsvdjsqoqa"."task"']
+review_columns = ['"workspace_5my6de1gswvco1zxsvdjsqoqa"."task"."title"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."task"."status"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."task"."deletedAt"']
+max_rows = 40
+max_deletes = 0
+rows_per_hour = 100
+
+[forkbase]
+models = ["groq/*"]
+max_cost_usd = 0.25
+max_tokens = 400000
+agent_daily_cost_usd = 1.00
+over_budget = "hold"
+
+[forkbase.guardrails]
+secrets = "block"
+injection = "hold"
+max_model_calls = 60
+max_runs_per_hour = 10

@@ -1,0 +1,5 @@
+/* A deal's Relations card already shows its contact, company and owner, and is where they are changed: the three single
+   boxes under it said the same again, so they step aside. These ids belong to this workspace. */
+[data-widget-id='01a2bde3-a107-70a9-bac1-ffacc77555e6'], [data-widget-id='01a2bde3-a107-70a9-bac2-0098a602fdfc'], [data-widget-id='01a2bde3-a107-70a9-bac2-05b0d0ceb863'] { display: none !important; }
+/* Lets ACRED's own pop-ups (acred-app) cover the whole window */
+div:has(> * > .ak), div:has(> .ak), div:has(> * > * > .ak), div:has(> * > * > * > .ak) { will-change: auto !important; }

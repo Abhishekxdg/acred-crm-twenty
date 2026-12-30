@@ -1,0 +1,37 @@
+// Written by model.mjs. Change it there.
+import { FieldType, ObjectOpenRecordIn, defineObject } from 'twenty-sdk/define';
+
+export default defineObject({
+  universalIdentifier: "a6d3170b-0bd3-4d7e-a052-9549030faead", nameSingular: "buyer", namePlural: "buyers", labelSingular: "Buyer", labelPlural: "Buyers", icon: "IconUserHeart", openRecordIn: ObjectOpenRecordIn.SIDE_PANEL,
+  description: "One per person, entered once. Projects are attached to the buyer.",
+  fields: [
+    { universalIdentifier: "a1316fe5-28ff-4cb5-ac1a-c9cce6d41600", type: FieldType.PHONES, name: "phone", label: "Phone", isAuditLogged: false },
+    { universalIdentifier: "df8491e5-e25c-4c37-a55d-1cbc168ff3ea", type: FieldType.SELECT, name: "status", label: "Status", options: [{"value":"NEW","label":"First call","position":0,"color":"red"},{"value":"TRYING","label":"Trying to reach","position":1,"color":"orange"},{"value":"TALKING","label":"In conversation","position":2,"color":"sky"},{"value":"NURTURE","label":"Nurture","position":3,"color":"purple"},{"value":"CLOSED","label":"Closed","position":4,"color":"gray"},{"value":"JUNK","label":"Junk","position":5,"color":"gray"}], defaultValue: "'NEW'" },
+    { universalIdentifier: "2a9defb3-f434-4a98-a237-6d28174d2bb1", type: FieldType.SELECT, name: "score", label: "Score", options: [{"value":"UNKNOWN","label":"Unknown","position":0,"color":"gray"},{"value":"HOT","label":"Hot","position":1,"color":"red"},{"value":"WARM","label":"Warm","position":2,"color":"orange"},{"value":"COLD","label":"Cold","position":3,"color":"sky"}], defaultValue: "'UNKNOWN'" },
+    { universalIdentifier: "3c46b81b-0714-4dbb-a77d-96f385d735a1", type: FieldType.DATE_TIME, name: "nextCallAt", label: "Next date" },
+    { universalIdentifier: "b9eccf58-3c11-423f-af8a-95145f7bfbac", type: FieldType.TEXT, name: "nextStep", label: "Next step" },
+    { universalIdentifier: "5b3d3e63-3c32-4a0d-a272-433746e95882", type: FieldType.DATE_TIME, name: "arrivedAt", label: "Lead arrived" },
+    { universalIdentifier: "2dcab6df-6a54-48b9-ac49-4b807f2b648a", type: FieldType.DATE_TIME, name: "firstCallAt", label: "First call" },
+    { universalIdentifier: "5340cdac-ced7-44e1-ac37-400af6d8eb86", type: FieldType.NUMBER, name: "tries", label: "Tries", defaultValue: 0, universalSettings: {"dataType":"int","decimals":0} },
+    { universalIdentifier: "16adecaf-c3ea-4539-a1fa-f7fd4ae5268a", type: FieldType.MULTI_SELECT, name: "flags", label: "Flags", options: [{"value":"REPEAT","label":"Repeat","position":0,"color":"purple"},{"value":"INVALID_NUMBER","label":"Invalid number","position":1,"color":"red"},{"value":"NOT_ON_WHATSAPP","label":"Not on WhatsApp","position":2,"color":"gray"},{"value":"POSSIBLE_SPAM","label":"Possible spam","position":3,"color":"orange"},{"value":"POSSIBLE_BROKER","label":"Possible broker","position":4,"color":"orange"},{"value":"MAYBE_INACTIVE","label":"Number may be inactive","position":5,"color":"yellow"},{"value":"STOPPED","label":"Replied stop","position":6,"color":"red"}] },
+    { universalIdentifier: "10b03ce5-6b65-4894-af66-25598024dee5", type: FieldType.DATE_TIME, name: "pinnedAt", label: "Moved to the top" },
+    { universalIdentifier: "65b06212-cc52-4579-a4c6-94b598559dca", type: FieldType.SELECT, name: "purpose", label: "Living or investing", options: [{"value":"UNKNOWN","label":"Unknown","position":0,"color":"gray"},{"value":"LIVING","label":"Living","position":1,"color":"green"},{"value":"INVESTING","label":"Investing","position":2,"color":"sky"}], defaultValue: "'UNKNOWN'" },
+    { universalIdentifier: "a6f4f28c-ad8c-4f27-a557-ef079fcc7d40", type: FieldType.TEXT, name: "formConfiguration", label: "Configuration (form)" },
+    { universalIdentifier: "db36ad6b-abc3-4cb2-a7b8-6166f2abba68", type: FieldType.TEXT, name: "confirmedConfiguration", label: "Configuration (confirmed)" },
+    { universalIdentifier: "8aaf6c15-c3a8-442a-a924-5b35eed02720", type: FieldType.TEXT, name: "formBudget", label: "Budget (form)" },
+    { universalIdentifier: "716923c5-9b2f-45a4-a7b4-50b9a4202d71", type: FieldType.CURRENCY, name: "confirmedBudget", label: "All-in budget (confirmed)" },
+    { universalIdentifier: "d59c14a6-227f-4891-a294-041f2a571ca4", type: FieldType.TEXT, name: "formArea", label: "Area (form)" },
+    { universalIdentifier: "6a870c13-93c5-4f7b-a98d-a58d88f4ae33", type: FieldType.TEXT, name: "confirmedArea", label: "Area (confirmed)" },
+    { universalIdentifier: "657898ff-7520-48d0-a599-ee604dabe3ae", type: FieldType.TEXT, name: "formPossession", label: "Possession (form)" },
+    { universalIdentifier: "48a5e146-861b-460a-a4ad-9f3da9d80268", type: FieldType.TEXT, name: "confirmedPossession", label: "Possession (confirmed)" },
+    { universalIdentifier: "c5041134-71f0-46e1-a435-74f4c5d872a7", type: FieldType.TEXT, name: "formLoan", label: "Loan (form)" },
+    { universalIdentifier: "48c23b17-8bff-403b-a7f2-0861608b6c67", type: FieldType.TEXT, name: "confirmedLoan", label: "Loan (confirmed)" },
+    { universalIdentifier: "f1eb1a14-b3c1-4ca8-ae45-0a4c48101bf8", type: FieldType.SELECT, name: "fit", label: "Fit", options: [{"value":"UNKNOWN","label":"Unknown","position":0,"color":"gray"},{"value":"HIGH","label":"High","position":1,"color":"green"},{"value":"LOW","label":"Low","position":2,"color":"orange"}], defaultValue: "'UNKNOWN'" },
+    { universalIdentifier: "23565d7a-2635-41d4-aa01-57a0a0b3ada9", type: FieldType.SELECT, name: "intent", label: "Intent", options: [{"value":"UNKNOWN","label":"Unknown","position":0,"color":"gray"},{"value":"HIGH","label":"High","position":1,"color":"green"},{"value":"LOW","label":"Low","position":2,"color":"orange"}], defaultValue: "'UNKNOWN'" },
+    { universalIdentifier: "59719763-2fed-4124-a65b-a151ae8d259e", type: FieldType.TEXT, name: "callerNote", label: "Caller note (internal)", universalSettings: { displayedMaxRows: 5 }, isAuditLogged: false },
+    { universalIdentifier: "1b9e5dc5-f18f-44b1-ad80-088d48835363", type: FieldType.TEXT, name: "junkEvidence", label: "Junk evidence" },
+    { universalIdentifier: "94149339-e3c3-4819-a6f8-a23867ce8bb5", type: FieldType.SELECT, name: "consent", label: "DPDP consent", options: [{"value":"UNKNOWN","label":"Unknown","position":0,"color":"gray"},{"value":"GIVEN","label":"Given","position":1,"color":"green"},{"value":"WITHDRAWN","label":"Withdrawn","position":2,"color":"red"}], defaultValue: "'UNKNOWN'" },
+    { universalIdentifier: "51ec54f8-402e-43a5-ace9-fcd1267c7251", type: FieldType.DATE_TIME, name: "consentAt", label: "Consent recorded" },
+    { universalIdentifier: "010c7fe9-d0fa-4d9d-a75c-a7d8835c45ad", type: FieldType.BOOLEAN, name: "isSample", label: "Sample", defaultValue: false },
+  ],
+});

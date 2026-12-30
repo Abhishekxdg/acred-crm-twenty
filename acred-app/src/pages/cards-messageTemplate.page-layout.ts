@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: '04f83c7c-2b3e-450e-a1c3-72685a647e56', name: 'Message templates', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: 'e469f2b9-72b5-423b-a423-0fc49a559e63', title: 'Message templates', icon: 'IconTemplate', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: '76195dc8-57b0-422b-a378-b12ec1fc0ce0', title: 'Message templates', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: 'd7990ac7-4365-430a-aa24-7e22b4de6bc3' } }] }] });

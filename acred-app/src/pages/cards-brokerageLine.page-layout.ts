@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: '1ec079e1-2405-45d2-adb4-86dfb182510a', name: 'Brokerage', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: '85b0a656-629d-4935-a797-ddf3dd510e03', title: 'Brokerage', icon: 'IconCoinRupee', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: '729d85aa-7c6e-4bbe-a7ff-497e172cdd69', title: 'Brokerage', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: 'bc793f88-7d40-43f2-aaa9-e89dcd43eec7' } }] }] });

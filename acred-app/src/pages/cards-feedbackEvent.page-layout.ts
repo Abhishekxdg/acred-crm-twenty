@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: 'd82b8fec-0b17-4892-a80e-4f00a691eb1a', name: 'Feedback out', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: '77d49f27-bf87-42d9-ae40-0dd184f836f5', title: 'Feedback out', icon: 'IconBroadcast', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: 'dd34cded-5a3b-45c2-a3a3-b9dc77ea72e3', title: 'Feedback out', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: '2883e6d9-0296-409f-a361-3d907d673728' } }] }] });

@@ -1,0 +1,133 @@
+// ACRED CRM's data model, from the Builder's Brief of 29 Dec 2026 (section 4). The one place to read or change it:
+//   node model.mjs   writes src/model/*.ts, then: twenty app apply
+// Fields: name: [type, label, extra]. Relations: name: ['->', object, label, the list's name and label on the other side].
+// `private` keeps a field's changes out of the timeline: no plain personal data in event logs (brief, 12).
+// Stages 3 and 4 are still a draft in the brief: their records are here, nothing in them acts by itself.
+import fs from 'node:fs'; import crypto from 'node:crypto';
+
+const S = (label, options, extra = {}) => ['SELECT', label, { options, ...extra }];
+const M = (label, options, extra = {}) => ['MULTI_SELECT', label, { options, ...extra }];
+const T = (label, extra) => ['TEXT', label, extra]; const N = (label, extra) => ['NUMBER', label, extra]; const D = (label, extra) => ['DATE', label, extra];
+const DT = (label, extra) => ['DATE_TIME', label, extra]; const B = (label, on = false) => ['BOOLEAN', label, { default: on }]; const C = (label, extra) => ['CURRENCY', label, extra];
+const J = (label, extra) => ['RAW_JSON', label, extra]; const F = (label, n = 1) => ['FILES', label, { max: n }]; const P = (label, extra) => ['PHONES', label, extra]; const L = (label) => ['LINKS', label];
+const R = (object, label, back, backLabel) => ['->', object, label, back, backLabel];
+const HIGH = { UNKNOWN: ['Unknown', 'gray'], HIGH: ['High', 'green'], LOW: ['Low', 'orange'] };
+const STAGE = { LEAD: ['Lead', 'gray'], INTERESTED: ['Interested', 'sky'], MEETING: ['Meeting', 'purple'], DECISION: ['Decision', 'orange'], BOOKED: ['Booked', 'green'] };
+const HOME = { STUDIO: ['Studio', 'gray'], BHK1: ['1 BHK', 'sky'], BHK1_STUDY: ['1 BHK + Study', 'sky'], BHK2: ['2 BHK', 'purple'], BHK2_STUDY: ['2 BHK + Study', 'purple'], BHK3: ['3 BHK', 'orange'], BHK3_STUDY: ['3 BHK + Study', 'orange'], LOFT: ['Loft', 'turquoise'], SKY_VILLA: ['Sky Villa', 'yellow'] };
+const LANE = { API: ['API number', 'sky'], BUSINESS_APP: ['Business app', 'green'] };
+const MILESTONE = { AGREEMENT: ['Agreement signed', 'sky'], LOAN: ['Loan sanctioned', 'purple'], REGISTRATION: ['Registration done', 'green'] };
+
+export const MODEL = {
+  // Who
+  buyer: { plural: 'buyers', label: 'Buyer', labels: 'Buyers', icon: 'IconUserHeart', about: 'One per person, entered once. Projects are attached to the buyer.', fields: {
+    phone: P('Phone', { private: true }),
+    status: S('Status', { NEW: ['First call', 'red'], TRYING: ['Trying to reach', 'orange'], TALKING: ['In conversation', 'sky'], NURTURE: ['Nurture', 'purple'], CLOSED: ['Closed', 'gray'], JUNK: ['Junk', 'gray'] }, { default: 'NEW' }),
+    score: S('Score', { UNKNOWN: ['Unknown', 'gray'], HOT: ['Hot', 'red'], WARM: ['Warm', 'orange'], COLD: ['Cold', 'sky'] }, { default: 'UNKNOWN' }),
+    nextCallAt: DT('Next date'), nextStep: T('Next step'),
+    arrivedAt: DT('Lead arrived'), firstCallAt: DT('First call'), tries: N('Tries', { default: 0 }),
+    flags: M('Flags', { REPEAT: ['Repeat', 'purple'], INVALID_NUMBER: ['Invalid number', 'red'], NOT_ON_WHATSAPP: ['Not on WhatsApp', 'gray'], POSSIBLE_SPAM: ['Possible spam', 'orange'], POSSIBLE_BROKER: ['Possible broker', 'orange'], MAYBE_INACTIVE: ['Number may be inactive', 'yellow'], STOPPED: ['Replied stop', 'red'] }),
+    pinnedAt: DT('Moved to the top'),
+    purpose: S('Living or investing', { UNKNOWN: ['Unknown', 'gray'], LIVING: ['Living', 'green'], INVESTING: ['Investing', 'sky'] }, { default: 'UNKNOWN' }),
+    formConfiguration: T('Configuration (form)'), confirmedConfiguration: T('Configuration (confirmed)'),
+    formBudget: T('Budget (form)'), confirmedBudget: C('All-in budget (confirmed)'),
+    formArea: T('Area (form)'), confirmedArea: T('Area (confirmed)'),
+    formPossession: T('Possession (form)'), confirmedPossession: T('Possession (confirmed)'),
+    formLoan: T('Loan (form)'), confirmedLoan: T('Loan (confirmed)'),
+    fit: S('Fit', HIGH, { default: 'UNKNOWN' }), intent: S('Intent', HIGH, { default: 'UNKNOWN' }),
+    callerNote: T('Caller note (internal)', { private: true, lines: true }), junkEvidence: T('Junk evidence'),
+    consent: S('DPDP consent', { UNKNOWN: ['Unknown', 'gray'], GIVEN: ['Given', 'green'], WITHDRAWN: ['Withdrawn', 'red'] }, { default: 'UNKNOWN' }), consentAt: DT('Consent recorded'),
+    isSample: B('Sample'),
+    owner: R('workspaceMember', 'Owner', 'ownedBuyers', 'Buyers owned'), source: R('leadSource', 'Source', 'buyers', 'Buyers'), ad: R('ad', 'Ad', 'buyers', 'Buyers'), reason: R('reason', 'Final reason', 'buyers', 'Buyers') } },
+  buyerProject: { plural: 'buyerProjects', label: 'Buyer and project', labels: 'Pipeline', icon: 'IconArrowsJoin', about: 'One buyer on one project. Stage, registration and brokerage sit here.', fields: {
+    stage: S('Stage', STAGE, { default: 'LEAD' }), stageSkipReason: T('Reason for a skipped stage'),
+    registrationStatus: S('Registration', { NONE: ['Not registered', 'gray'], WAITING: ['Waiting for approval', 'orange'], SENT: ['Sent to developer', 'sky'], VALID: ['Valid', 'green'], EXPIRED: ['Expired', 'red'] }, { default: 'NONE' }), registrationValidTill: D('Registration valid till'),
+    shortlist: S('Shortlist', { NONE: ['Not yet', 'gray'], PICKED: ['Shortlisted', 'sky'], SEEN: ['Seen', 'green'], REJECTED: ['Rejected', 'red'] }, { default: 'NONE' }),
+    reaction: S('Reaction', { UNKNOWN: ['Unknown', 'gray'], LIKED: ['Liked it', 'green'], UNSURE: ['Not sure', 'orange'], DISLIKED: ['Did not like it', 'red'] }, { default: 'UNKNOWN' }), objections: T('Objections'),
+    decision: S('Decision', { OPEN: ['Open', 'gray'], THINKING: ['Thinking', 'orange'], ANOTHER_PROJECT: ['Another project', 'sky'], DROPPED: ['Dropped', 'red'], BOOKED: ['Booked', 'green'] }, { default: 'OPEN' }), negotiation: T('Negotiation'),
+    buyer: R('buyer', 'Buyer', 'buyerProjects', 'Projects'), project: R('project', 'Project', 'buyerProjects', 'Buyers'), reason: R('reason', 'Reason', 'buyerProjects', 'Buyers and projects') } },
+  // What happened
+  callLog: { plural: 'callLogs', label: 'Call', labels: 'Calls', icon: 'IconPhoneCall', about: 'Every call, its outcome and the next date.', fields: {
+    calledAt: DT('Called'), nextCallAt: DT('Next date'), tryNumber: N('Try number'),
+    buyer: R('buyer', 'Buyer', 'callLogs', 'Calls'), outcome: R('callOutcome', 'Outcome', 'callLogs', 'Calls'), reason: R('reason', 'Reason', 'callLogs', 'Calls'), caller: R('workspaceMember', 'Caller', 'callLogs', 'Calls made') } },
+  meeting: { plural: 'meetings', label: 'Meeting', labels: 'Meetings', icon: 'IconCalendarEvent', about: 'A site visit belongs to a buyer and a project; face to face belongs to the buyer.', draft: true, fields: {
+    kind: S('Kind', { SITE_VISIT: ['Site visit', 'orange'], F2F: ['Face to face', 'sky'] }, { default: 'SITE_VISIT' }), startsAt: DT('When'), place: T('Place'),
+    status: S('Status', { BOOKED: ['Booked', 'sky'], DONE: ['Visited or met', 'green'], NO_SHOW: ['No-show', 'red'], RESCHEDULED: ['Rescheduled', 'orange'] }, { default: 'BOOKED' }),
+    reaction: S('Reaction', { UNKNOWN: ['Unknown', 'gray'], LIKED: ['Liked it', 'green'], UNSURE: ['Not sure', 'orange'], DISLIKED: ['Did not like it', 'red'] }, { default: 'UNKNOWN' }),
+    ready: M('Ready for the day', { DIRECTIONS: ['Directions sent', 'sky'], DEVELOPER_TOLD: ['Developer contact told', 'sky'], PLANS: ['Unit plans ready', 'sky'], MONEY_VIEW: ['Money view ready', 'sky'], SHORTLIST: ['Shortlist and compare ready', 'purple'], DOCUMENTS: ['Documents list ready', 'purple'] }),
+    buyer: R('buyer', 'Buyer', 'meetings', 'Meetings'), project: R('project', 'Project', 'meetings', 'Meetings'), host: R('workspaceMember', 'Who meets the buyer', 'hostedMeetings', 'Meetings hosted') } },
+  messageLog: { plural: 'messageLogs', label: 'Sent message', labels: 'Sent messages', icon: 'IconBrandWhatsapp', about: 'What was sent, on which number.', fields: {
+    lane: S('Number', LANE, { default: 'BUSINESS_APP' }), kind: S('Written as', { TEMPLATE: ['Template', 'sky'], AI_DRAFT: ['AI draft', 'purple'], CUSTOM: ['Custom', 'gray'], REPLY: ['Buyer reply', 'green'] }, { default: 'TEMPLATE' }), body: T('Message', { private: true, lines: true }), sentAt: DT('Sent'),
+    buyer: R('buyer', 'Buyer', 'messageLogs', 'Messages'), template: R('messageTemplate', 'Template', 'messageLogs', 'Messages sent'), sender: R('workspaceMember', 'Sent by', 'sentMessages', 'Messages sent') } },
+  trackedLink: { plural: 'trackedLinks', label: 'Tracked link', labels: 'Tracked links', icon: 'IconLink', about: 'One per buyer. A random token, never personal data, in the address.', fields: {
+    token: T('Token', { unique: true }), pageVersion: N('Page version sent'), sentAt: DT('Sent'), lastSeenAt: DT('Last real interaction'), interactions: N('Real interactions', { default: 0 }),
+    buyer: R('buyer', 'Buyer', 'trackedLinks', 'Tracked links'), project: R('project', 'Project', 'trackedLinks', 'Tracked links') } },
+  linkVisit: { plural: 'linkVisits', label: 'Link interaction', labels: 'Link interactions', icon: 'IconHandClick', about: 'Real interactions only, never scanner or preview opens.', fields: {
+    kind: S('What', { SCROLL: ['Scroll', 'gray'], SECTION: ['Section tap', 'sky'], BROCHURE: ['Brochure tap', 'purple'], CALLBACK: ['Callback tap', 'orange'] }), section: T('Section'), happenedAt: DT('When'), trackedLink: R('trackedLink', 'Tracked link', 'linkVisits', 'Interactions') } },
+  // Library
+  developer: { plural: 'developers', label: 'Developer', labels: 'Developers', icon: 'IconCrane', about: 'Who builds, and who to speak to there.', fields: {
+    contactName: T('Point of contact'), contactPhone: P('Contact phone'), salesRmName: T('Sales RM'), salesRmPhone: P('Sales RM phone'), accountsName: T('Accounts contact'), accountsPhone: P('Accounts phone') } },
+  project: { plural: 'projects', label: 'Project', labels: 'Projects', icon: 'IconBuildingSkyscraper', about: 'Live only when the terms card and the project sheet are both complete.', fields: {
+    status: S('Status', { DRAFT: ['Being set up', 'gray'], UPCOMING: ['Upcoming', 'sky'], LIVE: ['Live', 'green'], PAUSED: ['Paused', 'orange'] }, { default: 'DRAFT' }), sheetComplete: B('Project sheet complete'),
+    area: T('Area'), summary: T('Summary', { lines: true }), possession: T('Possession'), rera: T('RERA', { lines: true }), priceFrom: C('Price from'), priceTo: C('Price to'),
+    buyerPage: L('Buyer page'), pageVersion: N('Buyer page version', { default: 1 }), pageUpdatedAt: DT('Buyer page updated'), masterPlan: F('Master plan', 5), developer: R('developer', 'Developer', 'projects', 'Projects') } },
+  termsCard: { plural: 'termsCards', label: 'Terms card', labels: 'Terms cards', icon: 'IconFileCertificate', about: 'Admin and Pre-sales only. Never shown to a buyer.', fields: {
+    brokeragePercent: N('Brokerage %', { decimals: 3 }), brokerageTerms: T('Brokerage terms', { lines: true }), dueAt: M('Falls due at', MILESTONE), payoutDays: N('Payout days'), registrationDays: N('Registration valid for (days)'), registrationMethod: T('How registration is done', { lines: true }), contactName: T('Point of contact'), checkedOn: D('Checked on'),
+    project: R('project', 'Project', 'termsCards', 'Terms card'), developer: R('developer', 'Developer', 'termsCards', 'Terms cards') } },
+  unitLayout: { plural: 'unitLayouts', label: 'Home', labels: 'Homes', icon: 'IconLayout2', about: 'A unit layout. Availability is checked with the developer’s RM, never shown as live.', fields: {
+    homeType: S('Type', HOME), tower: T('Tower'), superBuiltUp: N('Super built-up (sq ft)', { decimals: 1 }), carpet: N('Carpet (sq ft)', { decimals: 1 }), floors: T('Floors'), priceFrom: C('Price from'), roomSizes: T('Room sizes', { lines: true }), facing: T('Facing (from the RM)'), planImage: F('Plan', 3),
+    checkedWithRmAt: DT('Checked with RM'), sourceName: T('Source of the figures'), checkedOn: D('Checked on'), project: R('project', 'Project', 'unitLayouts', 'Homes') } },
+  projectFact: { plural: 'projectFacts', label: 'Fact', labels: 'Facts', icon: 'IconBook', about: 'Every fact carries its source and the date it was checked.', fields: {
+    topic: S('Topic', { PRICE: ['Price', 'orange'], AMENITY: ['Amenities', 'green'], POSSESSION: ['Possession', 'purple'], RERA: ['RERA', 'sky'], LOCATION: ['Location', 'turquoise'], DEVELOPER: ['Developer record', 'gray'], OBJECTION: ['Objection answer', 'red'], RENT_YIELD: ['Rent and yield', 'yellow'], OTHER: ['Other', 'gray'] }, { default: 'OTHER' }), detail: T('Fact', { lines: true }), sourceName: T('Source'), checkedOn: D('Checked on'), project: R('project', 'Project', 'projectFacts', 'Facts') } },
+  paymentPlan: { plural: 'paymentPlans', label: 'Payment plan', labels: 'Payment plans', icon: 'IconCalendarDollar', about: 'Milestones with a percentage and a trigger. One per project is live.', fields: { isLive: B('Live'), validTill: D('Valid till'), project: R('project', 'Project', 'paymentPlans', 'Payment plans') } },
+  planMilestone: { plural: 'planMilestones', label: 'Plan milestone', labels: 'Plan milestones', icon: 'IconFlag', about: 'One step of a payment plan.', fields: { step: N('Step'), percent: N('Percent', { decimals: 2 }), trigger: T('Falls due when'), paymentPlan: R('paymentPlan', 'Payment plan', 'planMilestones', 'Milestones') } },
+  libraryQuestion: { plural: 'libraryQuestions', label: 'Question', labels: 'Questions', icon: 'IconHelpCircle', about: 'What nobody could answer yet. Confirmed with a dated callback, then added to the library.', fields: { detail: T('Question', { lines: true }), answer: T('Answer', { lines: true }), status: S('Status', { OPEN: ['Open', 'red'], ANSWERED: ['Answered', 'orange'], ADDED: ['In the library', 'green'] }, { default: 'OPEN' }), callbackOn: D('Call back on'), project: R('project', 'Project', 'libraryQuestions', 'Questions'), buyer: R('buyer', 'Asked by', 'libraryQuestions', 'Questions') } },
+  // Money
+  booking: { plural: 'bookings', label: 'Booking', labels: 'Bookings', icon: 'IconHomeCheck', about: 'The buyer pays the developer directly. ACRED never takes token or booking money.', draft: true, fields: { unit: T('Unit'), value: C('Value'), bookedOn: D('Booked on'), status: S('Status', { CONFIRMED: ['Confirmed', 'green'], CANCELLED: ['Cancelled', 'red'] }, { default: 'CONFIRMED' }), agreementSignedOn: D('Agreement signed'), loanSanctionedOn: D('Loan sanctioned'), registrationDoneOn: D('Registration done'), proof: F('Developer’s confirmation', 5), buyerProject: R('buyerProject', 'Buyer and project', 'bookings', 'Bookings') } },
+  brokerageLine: { plural: 'brokerageLines', label: 'Brokerage line', labels: 'Brokerage', icon: 'IconCoinRupee', about: 'What a developer owes ACRED, from expected to received.', draft: true, fields: { expected: C('Expected'), received: C('Received'), dueAt: S('Falls due at', MILESTONE), dueOn: D('Due on'), receivedOn: D('Received on'), status: S('Status', { EXPECTED: ['Expected', 'gray'], INVOICED: ['Invoiced', 'sky'], RECEIVED: ['Received', 'green'], SHORT_PAID: ['Short-paid', 'orange'], OVERDUE: ['Overdue', 'red'], VOID: ['Void', 'gray'], AT_RISK: ['At risk', 'orange'] }, { default: 'EXPECTED' }), booking: R('booking', 'Booking', 'brokerageLines', 'Brokerage'), developer: R('developer', 'Developer', 'brokerageLines', 'Brokerage'), invoice: R('brokerageInvoice', 'Invoice', 'brokerageLines', 'Brokerage lines') } },
+  brokerageInvoice: { plural: 'brokerageInvoices', label: 'Invoice', labels: 'Invoices', icon: 'IconFileInvoice', about: 'Prepared here, reviewed and sent by Pre-sales.', draft: true, fields: { amount: C('Amount'), gst: C('GST'), tds: C('TDS'), sentOn: D('Sent on'), status: S('Status', { DRAFT: ['Draft', 'gray'], SENT: ['Sent', 'sky'], PAID: ['Paid', 'green'] }, { default: 'DRAFT' }), document: F('Document', 3), developer: R('developer', 'Developer', 'brokerageInvoices', 'Invoices') } },
+  monthlyTarget: { plural: 'monthlyTargets', label: 'Monthly target', labels: 'Targets', icon: 'IconTargetArrow', about: 'Bookings and brokerage per project per month, entered by Admin.', fields: { month: D('Month (first day)'), bookings: N('Bookings'), brokerage: C('Brokerage'), project: R('project', 'Project', 'monthlyTargets', 'Targets') } },
+  // Marketing
+  leadSource: { plural: 'leadSources', label: 'Source', labels: 'Sources', icon: 'IconPlugConnected', about: 'A switch, not a rule. Turn one on or off without a rebuild.', fields: { isOn: B('On'), platform: S('Platform', { META: ['Meta', 'sky'], NINETY_NINE_ACRES: ['99acres', 'orange'], GOOGLE: ['Google', 'green'], OTHER: ['Other', 'gray'] }, { default: 'OTHER' }), endpointKey: T('Endpoint key', { private: true }), fieldMapping: J('Field mapping'), tags: ['ARRAY', 'Tags'], agency: T('Agency'), adAccount: T('Ad account'), dataset: T('Dataset'), stageToOptimise: S('Stage to optimise', STAGE), feedbackStatus: S('Feedback', { NOT_CONNECTED: ['Not connected', 'gray'], WORKING: ['Feedback working', 'green'], BLOCKED: ['Feedback blocked', 'red'] }, { default: 'NOT_CONNECTED' }) } },
+  ad: { plural: 'ads', label: 'Ad', labels: 'Ads', icon: 'IconAd2', about: 'Entered once by Marketing: the angle and what the ad promised.', fields: { adId: T('Ad ID'), campaign: T('Campaign'), angle: M('Angle', { LOCATION: ['Location', 'turquoise'], UNIT_TYPE: ['Unit type', 'purple'], PROJECT: ['Project', 'sky'], LIFESTYLE: ['Lifestyle', 'green'], PRICE: ['Price', 'orange'], OTHER: ['Other', 'gray'] }), promise: T('What the ad promised'), spend: C('Spend so far'), dailyLeadCap: N('Daily lead cap'), source: R('leadSource', 'Source', 'ads', 'Ads'), project: R('project', 'Project', 'ads', 'Ads') } },
+  leadArrival: { plural: 'leadArrivals', label: 'Lead arrival', labels: 'Lead arrivals', icon: 'IconInbox', about: 'The form exactly as it came, kept so events can be matched back.', fields: { arrivedAt: DT('Arrived'), metaLeadId: T('Meta lead ID'), googleClickId: T('Google click ID'), platformAdId: T('Ad ID as sent'), formAnswers: J('Form answers', { private: true }), result: S('Result', { NEW: ['New buyer', 'green'], REPEAT: ['Repeat', 'purple'], INVALID: ['Invalid number', 'red'], REVIEW: ['To review', 'orange'] }), buyer: R('buyer', 'Buyer', 'leadArrivals', 'Enquiries'), source: R('leadSource', 'Source', 'leadArrivals', 'Lead arrivals'), ad: R('ad', 'Ad', 'leadArrivals', 'Lead arrivals'), project: R('project', 'Project', 'leadArrivals', 'Enquiries') } },
+  feedbackEvent: { plural: 'feedbackEvents', label: 'Feedback event', labels: 'Feedback out', icon: 'IconBroadcast', about: 'Sent back to the platform a lead came from. Junk included.', fields: { eventName: S('Event', { RAW_LEAD: ['Raw lead', 'gray'], ...Object.fromEntries(Object.entries(STAGE).filter(([k]) => k !== 'LEAD')) }), status: S('Status', { QUEUED: ['Queued', 'orange'], SENT: ['Sent', 'green'], FAILED: ['Failed', 'red'] }, { default: 'QUEUED' }), attempts: N('Attempts', { default: 0 }), eventAt: DT('Event time'), sentAt: DT('Sent'), lastError: T('Last error'), leadArrival: R('leadArrival', 'Lead arrival', 'feedbackEvents', 'Feedback events'), source: R('leadSource', 'Source', 'feedbackEvents', 'Feedback events') } },
+  // Rules, all Admin's to change
+  setting: { plural: 'settings', label: 'Setting', labels: 'Rules and rates', icon: 'IconAdjustments', about: 'Every number and rule Admin can change. Empty means not decided.', fields: { area: S('Area', { COMPANY: ['Company', 'gray'], LEADS: ['Lead handling', 'red'], CALLING: ['Calling', 'orange'], FOLLOW_UP: ['Follow-up', 'yellow'], LEARNING: ['Learning', 'purple'], MESSAGING: ['Messaging', 'green'], NUMBERS: ['Numbers', 'sky'], BROKERAGE: ['Brokerage', 'turquoise'], AI: ['AI', 'purple'] }), key: T('Key', { unique: true }), value: T('Value'), unit: T('Unit'), help: T('What it does'), verifiedOn: D('Verified on') } },
+  callOutcome: { plural: 'callOutcomes', label: 'Call outcome', labels: 'Call outcomes', icon: 'IconListCheck', about: 'What the caller can tap after a call, and what follows.', fields: { group: S('Group', { NOT_REACHED: ['Not reached', 'gray'], NOT_NOW: ['Spoke · not now', 'orange'], MOVING: ['Spoke · moving', 'green'] }), order: N('Order'), countsAsTry: B('Counts as a try'), nextInHours: N('Suggested next call (hours)'), needsReason: S('Asks for a reason from', { NOT_INTERESTED: ['Not interested', 'gray'], BOUGHT: ['Bought elsewhere', 'gray'], CLOSED: ['Closed', 'gray'] }), setsStatus: S('Moves the buyer to', { TRYING: ['Trying to reach', 'orange'], TALKING: ['In conversation', 'sky'], NURTURE: ['Nurture', 'purple'], CLOSED: ['Closed', 'gray'] }), setsFlag: S('Flags the buyer', { INVALID_NUMBER: ['Invalid number', 'red'], MAYBE_INACTIVE: ['Number may be inactive', 'yellow'], POSSIBLE_BROKER: ['Possible broker', 'orange'] }), opens: S('Opens', { QUALIFY: ['Qualify', 'sky'], VISIT: ['Visit booking', 'orange'], MESSAGE: ['Message', 'green'] }), isOn: B('On', true) } },
+  reason: { plural: 'reasons', label: 'Reason', labels: 'Reasons', icon: 'IconMessageQuestion', about: 'Reason lists for closing, nurture and junk.', fields: { lists: M('Used for', { NOT_INTERESTED: ['Not interested', 'gray'], BOUGHT: ['Bought elsewhere', 'gray'], CLOSED: ['Closed', 'gray'], DROPPED: ['Dropped', 'gray'], JUNK: ['Junk', 'gray'] }), isOn: B('On', true) } },
+  messageTemplate: { plural: 'messageTemplates', label: 'Message template', labels: 'Message templates', icon: 'IconTemplate', about: 'Saved texts. {name}, {project}, {caller}, {number}, {link} and {when} are filled in.', fields: { body: T('Text', { lines: true }), lane: S('Number', LANE, { default: 'BUSINESS_APP' }), usedFor: S('Used for', { FIRST_CONTACT: ['First contact', 'sky'], DETAILS: ['Project details', 'green'], FOLLOW_UP: ['Follow-up', 'orange'], NOT_REACHED: ['Not reached', 'gray'], VISIT_CONFIRM: ['Visit confirmation', 'purple'], VISIT_REMINDER: ['Visit reminder', 'purple'], BROKERAGE: ['Brokerage due', 'turquoise'] }), isApproved: B('Approved'), order: N('Order') } },
+  systemCheck: { plural: 'systemChecks', label: 'System', labels: 'Systems', icon: 'IconActivityHeartbeat', about: 'WhatsApp, AI, Meta, calling and email: working or not.', fields: { status: S('Status', { NOT_CONNECTED: ['Not connected', 'gray'], WORKING: ['Working', 'green'], FAILING: ['Failing', 'red'] }, { default: 'NOT_CONNECTED' }), detail: T('Detail'), checkedAt: DT('Checked') } },
+};
+
+// A name always gives the same id, so a second run changes nothing
+export const uid = (...parts) => { const h = crypto.createHash('sha256').update(`acred-crm:${parts.join(':')}`).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`; };
+const STANDARD = { workspaceMember: 'STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workspaceMember.universalIdentifier' };
+const q = (v) => JSON.stringify(v); const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+if (process.argv[1]?.endsWith('model.mjs')) {
+  const out = 'src/model'; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true }); let rel = 0, count = 0;
+  const write = (file, use, call, body) => fs.writeFileSync(`${out}/${file}`, `// Written by model.mjs. Change it there.\nimport { ${use} } from 'twenty-sdk/define';\n\nexport default ${call}(${body});\n`);
+  for (const [object, o] of Object.entries(MODEL)) {
+    const fields = [];
+    for (const [name, f] of Object.entries(o.fields)) {
+      if (f[0] === '->') {
+        const [, target, label, back, backLabel] = f; const t = STANDARD[target] ?? q(uid('object', target)); if (!STANDARD[target] && !MODEL[target]) throw new Error(`${object}.${name}: no ${target}`); if (MODEL[target]?.fields[back]) throw new Error(`${target}.${back} is taken`);
+        const own = STANDARD[target] ? 'FieldType, OnDeleteAction, RelationType, STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS, defineField' : 'FieldType, OnDeleteAction, RelationType, defineField';
+        write(`${kebab(object)}.${kebab(name)}.field.ts`, own, 'defineField', `{ universalIdentifier: ${q(uid('field', object, name))}, objectUniversalIdentifier: ${q(uid('object', object))}, type: FieldType.RELATION, name: ${q(name)}, label: ${q(label)}, relationTargetObjectMetadataUniversalIdentifier: ${t}, relationTargetFieldMetadataUniversalIdentifier: ${q(uid('back', object, name))}, universalSettings: { relationType: RelationType.MANY_TO_ONE, onDelete: OnDeleteAction.SET_NULL } }`);
+        write(`${kebab(target)}.${kebab(back)}.back.field.ts`, STANDARD[target] ? 'FieldType, RelationType, STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS, defineField' : 'FieldType, RelationType, defineField', 'defineField', `{ universalIdentifier: ${q(uid('back', object, name))}, objectUniversalIdentifier: ${t}, type: FieldType.RELATION, name: ${q(back)}, label: ${q(backLabel)}, relationTargetObjectMetadataUniversalIdentifier: ${q(uid('object', object))}, relationTargetFieldMetadataUniversalIdentifier: ${q(uid('field', object, name))}, universalSettings: { relationType: RelationType.ONE_TO_MANY } }`);
+        rel++; continue;
+      }
+      const [type, label, x = {}] = f; count++;
+      const p = [`universalIdentifier: ${q(uid('field', object, name))}`, `type: FieldType.${type}`, `name: ${q(name)}`, `label: ${q(label)}`];
+      if (x.options) p.push(`options: ${q(Object.entries(x.options).map(([value, [l, color]], position) => ({ value, label: l, position, color })))}`);
+      if (x.default !== undefined) p.push(`defaultValue: ${type === 'SELECT' ? q(`'${x.default}'`) : q(x.default)}`);
+      if (type === 'NUMBER') p.push(`universalSettings: ${q(x.decimals ? { dataType: 'float', decimals: x.decimals } : { dataType: 'int', decimals: 0 })}`);
+      if (type === 'FILES') p.push(`universalSettings: { maxNumberOfValues: ${x.max} }`);
+      if (type === 'TEXT' && x.lines) p.push('universalSettings: { displayedMaxRows: 5 }');
+      if (x.unique) p.push('isUnique: true'); if (x.private) p.push('isAuditLogged: false');
+      fields.push(`    { ${p.join(', ')} },`);
+    }
+    write(`${kebab(object)}.object.ts`, 'FieldType, ObjectOpenRecordIn, defineObject', 'defineObject', `{\n  universalIdentifier: ${q(uid('object', object))}, nameSingular: ${q(object)}, namePlural: ${q(o.plural)}, labelSingular: ${q(o.label)}, labelPlural: ${q(o.labels)}, icon: ${q(o.icon)}, openRecordIn: ObjectOpenRecordIn.SIDE_PANEL,\n  description: ${q((o.draft ? 'Draft in the brief, waiting for approval. ' : '') + o.about)},\n  fields: [\n${fields.join('\n')}\n  ],\n}`);
+  }
+  console.log(`${Object.keys(MODEL).length} records, ${count} fields, ${rel} relations`);
+}

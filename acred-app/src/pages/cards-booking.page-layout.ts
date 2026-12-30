@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: '669c7e2a-b59c-4296-a6bb-f44276ad75d8', name: 'Bookings', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: '9433372f-1f61-47e6-a9f7-227a61630f68', title: 'Bookings', icon: 'IconHomeCheck', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: '6b11a05d-355f-4a2c-a088-6ec2ee3b8291', title: 'Bookings', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: '0aa24ea0-de65-4eb3-ad3c-3fc20cf73902' } }] }] });

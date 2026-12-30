@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: '2bfc3194-a49a-40d4-ae17-02f113e5f93a', name: 'Meetings', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: '7a9240de-883e-4149-a8f6-73adea6167b4', title: 'Meetings', icon: 'IconCalendarEvent', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: '60f524d6-eaec-4625-ac3c-e1ba1ccefc89', title: 'Meetings', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: 'c42a8ea6-506c-48f0-a4e3-d434f317f3da' } }] }] });

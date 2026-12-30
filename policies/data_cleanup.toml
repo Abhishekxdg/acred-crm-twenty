@@ -1,0 +1,24 @@
+# What the data team may do by itself. Anything past this waits for a person.
+# Names stay in double quotes: without them "amountAmountMicros" is read as "amountamountmicros" and protects nothing.
+tables = ['"workspace_5my6de1gswvco1zxsvdjsqoqa"."person"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."task"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."taskTarget"']
+review_columns = ['"workspace_5my6de1gswvco1zxsvdjsqoqa"."person"."nameFirstName"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."person"."nameLastName"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."person"."emailsPrimaryEmail"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."person"."deletedAt"', '"workspace_5my6de1gswvco1zxsvdjsqoqa"."task"."deletedAt"']
+max_rows = 40
+max_deletes = 0
+rows_per_hour = 100
+
+[forkbase]
+models = ["groq/*"]
+max_cost_usd = 0.25
+max_tokens = 400000
+agent_daily_cost_usd = 1.00
+over_budget = "hold"
+
+[forkbase.guardrails]
+secrets = "block"
+injection = "hold"
+max_model_calls = 60
+max_runs_per_hour = 10
+on_check_fail = "hold"
+checks = [
+  { name = "every_new_task_is_linked", sql = """select t."id" from "workspace_5my6de1gswvco1zxsvdjsqoqa"."task" t where t."createdBySource" = 'AGENT' and t."deletedAt" is null and not exists (select 1 from "workspace_5my6de1gswvco1zxsvdjsqoqa"."taskTarget" x where x."taskId" = t."id" and (x."targetOpportunityId" is not null or x."targetCompanyId" is not null or x."targetPersonId" is not null))""" },
+]

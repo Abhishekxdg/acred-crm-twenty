@@ -1,0 +1,3 @@
+// Written by gen.mjs. Change it there.
+import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
+export default definePageLayout({ universalIdentifier: 'bdda9d4c-a7e3-4ea0-aeab-3aeb9b793ffa', name: 'Call outcomes', type: 'STANDALONE_PAGE', tabs: [{ universalIdentifier: '4e0453b7-6887-44fa-a1e5-6c60e568154a', title: 'Call outcomes', icon: 'IconListCheck', position: 0, layoutMode: PageLayoutTabLayoutMode.CANVAS, widgets: [{ universalIdentifier: 'ea84da08-891a-461d-a043-d0316fb5f11e', title: 'Call outcomes', type: 'FRONT_COMPONENT', configuration: { configurationType: 'FRONT_COMPONENT', frontComponentUniversalIdentifier: '3d86967e-d3c0-45e1-a4cc-d2bfaa76e29c' } }] }] });
